@@ -1,6 +1,8 @@
 package com.fujivibe.render.tools
 
 import com.fujivibe.render.CubeLutParser
+import com.fujivibe.render.FalloffRenderPipeline
+import com.fujivibe.render.Face
 import com.fujivibe.render.FilmSimulation
 import com.fujivibe.render.GrainRenderPipeline
 import com.fujivibe.render.LutRenderPipeline
@@ -15,7 +17,8 @@ import javax.imageio.ImageIO
  * Renders a real photo through a [FilmSimulation] and writes an original-vs-rendered
  * side-by-side image, so a look can be tuned by eye without installing the app on a device.
  * Run via `./gradlew :render:previewFilmSimulation --args="<input> <output> [PANEL[,PANEL...]]"`
- * (defaults to `ORIGINAL,CLASSIC_NEG_PIXEL`). Reuses the app's own [LutRenderPipeline] and
+ * (defaults to `ORIGINAL,CLASSIC_NEG_PIXEL`). An optional fourth argument is a face file (see [readFace]) for looks that light the
+ * subject's face, such as Rembrandt; without one such looks use their no-face fallback. Reuses the app's own [LutRenderPipeline] and
  * [GrainRenderPipeline] rather than reimplementing either, so the preview matches what the app
  * actually renders, grain included.
  */
@@ -26,6 +29,7 @@ object PreviewFilmSimulation {
         FilmSimulation.NOSTALGIC_NEG_PIXEL to File("derived-luts"),
         FilmSimulation.KODA64_PIXEL to File("derived-luts"),
         FilmSimulation.CHARCOAL to File("derived-luts"),
+        FilmSimulation.REMBRANDT to File("derived-luts"),
     )
 
     fun toPixelImage(image: BufferedImage): PixelImage {
@@ -71,11 +75,25 @@ object PreviewFilmSimulation {
         return PixelImage(width, left.height, pixels)
     }
 
-    private fun renderPanel(original: PixelImage, panelName: String): PixelImage {
+    /**
+     * Reads a face written by `.scratch/rembrandt/tools/make_faces.py`: one line of
+     * `centerX centerY width height roll`, the first four as fractions of the image and the roll in radians.
+     */
+    fun readFace(file: File): Face {
+        val (cx, cy, w, h, roll) = file.readText().trim().split(Regex("\\s+")).map { it.toFloat() }
+        return Face(cx, cy, w, h, roll)
+    }
+
+    private fun renderPanel(original: PixelImage, panelName: String, face: Face?): PixelImage {
         if (panelName == "ORIGINAL") return original
         val filmSimulation = FilmSimulation.valueOf(panelName)
         val lutFile = File(LUT_DIRECTORIES.getValue(filmSimulation), filmSimulation.cubeResourceName)
-        val pipeline = GrainRenderPipeline(LutRenderPipeline(lutLoader = { CubeLutParser.parse(lutFile.readText()) }))
+        val pipeline = GrainRenderPipeline(
+            FalloffRenderPipeline(
+                LutRenderPipeline(lutLoader = { CubeLutParser.parse(lutFile.readText()) }),
+                faceProvider = { face },
+            ),
+        )
         return runBlocking { pipeline.render(original, RenderSelection.Simulation(filmSimulation)) }
     }
 
@@ -89,10 +107,13 @@ object PreviewFilmSimulation {
         val outputFile = File(args[1])
         val panelNames = args.getOrElse(2) { "ORIGINAL,CLASSIC_NEG_PIXEL" }.split(",")
 
-        val original = toPixelImage(ImageIO.read(inputFile))
-        val panels = panelNames.map { renderPanel(original, it) }
+        val face = args.getOrNull(3)?.let { readFace(File(it)) }
 
-        val composite = sideBySideAll(panels)
+        val original = toPixelImage(ImageIO.read(inputFile))
+        val panels = panelNames.map { renderPanel(original, it, face) }
+
+        // A single panel writes just that render, with no comparison image beside it.
+        val composite = if (panels.size == 1) panels.single() else sideBySideAll(panels)
         outputFile.parentFile?.mkdirs()
         val format = outputFile.extension.ifBlank { "png" }
         val wrote = ImageIO.write(toOpaqueBufferedImage(composite), format, outputFile)

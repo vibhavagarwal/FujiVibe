@@ -61,6 +61,16 @@ tasks.register<JavaExec>("bakeCharcoalLut") {
     workingDir = rootProject.projectDir
 }
 
+// ./gradlew :render:bakeRembrandtLut
+// Regenerates derived-luts/Rembrandt sRGB.cube from RembrandtCorrection's current constants.
+tasks.register<JavaExec>("bakeRembrandtLut") {
+    group = "application"
+    description = "Regenerates derived-luts/Rembrandt sRGB.cube from current RembrandtCorrection constants."
+    mainClass.set("com.fujivibe.render.tools.BakeRembrandtLut")
+    classpath = sourceSets.main.get().runtimeClasspath
+    workingDir = rootProject.projectDir
+}
+
 sourceSets {
     val proviaConversionLutsDir =
         rootProject.layout.projectDirectory.dir("raw-assets/abpy-fujifilm-camera-profiles/provia conversion luts")
@@ -83,6 +93,7 @@ sourceSets {
             "Nostalgic Neg Pixel sRGB.cube",
             "Koda64 Pixel sRGB.cube",
             "Charcoal sRGB.cube",
+            "Rembrandt sRGB.cube",
         )
     }
 }

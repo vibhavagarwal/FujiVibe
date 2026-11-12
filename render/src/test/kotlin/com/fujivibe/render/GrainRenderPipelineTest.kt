@@ -79,6 +79,17 @@ class GrainRenderPipelineTest {
     }
 
     @Test
+    fun `Rembrandt's canvas texture is coarser and stronger than the default but softer than Charcoal`() {
+        val default = GrainRenderPipeline.GRAIN_PROFILES.getValue(FilmSimulation.CLASSIC_NEG_PIXEL)
+        val charcoal = GrainRenderPipeline.GRAIN_PROFILES.getValue(FilmSimulation.CHARCOAL)
+        val rembrandt = GrainRenderPipeline.GRAIN_PROFILES.getValue(FilmSimulation.REMBRANDT)
+
+        assertTrue(rembrandt.opacity > default.opacity)
+        assertTrue(rembrandt.cellsAcrossWidth > default.cellsAcrossWidth)
+        assertTrue(rembrandt.cellsAcrossWidth < charcoal.cellsAcrossWidth, "canvas tooth is coarser than Charcoal's grain")
+    }
+
+    @Test
     fun `stronger grain moves pixels further from the source`() = runTest {
         val source = solidImage(200, 200, 0xFF808080.toInt())
         val pipeline = GrainRenderPipeline(PassthroughPipeline)

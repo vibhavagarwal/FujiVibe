@@ -104,12 +104,19 @@ class GrainRenderPipeline(
          */
         val CHARCOAL_PROFILE = GrainProfile(cellsAcrossWidth = 900, opacity = 0.18f)
 
+        /**
+         * Rembrandt's grain stands in for canvas tooth: coarser than Charcoal's (a few hundred
+         * cells, so it reads as texture rather than film grain) and stronger than the default.
+         */
+        val REMBRANDT_PROFILE = GrainProfile(cellsAcrossWidth = 320, opacity = 0.10f)
+
         /** Which Film Simulations get grain, and how. Deliberately a map, not one hardcoded check. */
         val GRAIN_PROFILES: Map<FilmSimulation, GrainProfile> = mapOf(
             FilmSimulation.CLASSIC_NEG_PIXEL to DEFAULT_PROFILE,
             FilmSimulation.NOSTALGIC_NEG_PIXEL to DEFAULT_PROFILE,
             FilmSimulation.KODA64_PIXEL to DEFAULT_PROFILE,
             FilmSimulation.CHARCOAL to CHARCOAL_PROFILE,
+            FilmSimulation.REMBRANDT to REMBRANDT_PROFILE,
         )
 
         val GRAIN_ENABLED_SIMULATIONS: Set<FilmSimulation> = GRAIN_PROFILES.keys

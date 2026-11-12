@@ -12,7 +12,9 @@ package com.fujivibe.render
  * approximating the fujixweekly recipe (see ADR 0010) — so every entry here is a FujiVibe-derived
  * variant, none a direct pass-through of a stock conversion LUT. Charcoal is the one look with no
  * source LUT at all: a black-and-white recipe (Acros + Yellow filter) baked straight from a
- * monochrome conversion and tone curve (see ADR 0011). [shortName] is the acronym shown where there's
+ * monochrome conversion and tone curve (see ADR 0011). MoodPortrait (internally REMBRANDT) is the other: a low-key, earth-tone
+ * portrait look baked from a tone curve and color correction, whose edge falloff and canvas texture
+ * come from `FalloffRenderPipeline` and `GrainRenderPipeline` (see ADR 0015). [shortName] is the acronym shown where there's
  * no room for the full name (e.g. over a Library thumbnail); each look needs its own.
  */
 enum class FilmSimulation(val displayName: String, val shortName: String, val cubeResourceName: String) {
@@ -20,4 +22,7 @@ enum class FilmSimulation(val displayName: String, val shortName: String, val cu
     NOSTALGIC_NEG_PIXEL("Nostalgic Neg. (Pixel)", "NN", "Nostalgic Neg Pixel sRGB.cube"),
     KODA64_PIXEL("Koda64 (Pixel)", "K", "Koda64 Pixel sRGB.cube"),
     CHARCOAL("Charcoal", "CH", "Charcoal sRGB.cube"),
+    // Shown as "MoodPortrait" (its exported file names start `MoodPortrait_`). The identifier, the .cube file and
+    // the code and docs around it keep the name it was built under, "Rembrandt" (ADR 0015), on purpose.
+    REMBRANDT("MoodPortrait", "MP", "Rembrandt sRGB.cube"),
 }

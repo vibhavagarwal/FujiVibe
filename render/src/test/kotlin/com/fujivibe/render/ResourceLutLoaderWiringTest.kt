@@ -56,6 +56,17 @@ class ResourceLutLoaderWiringTest {
     }
 
     @Test
+    fun `Rembrandt loads as a warm, low-key LUT`() {
+        val rembrandt = ResourceLutLoader().load(FilmSimulation.REMBRANDT)
+
+        val black = rembrandt.sample(0f, 0f, 0f)
+        assertEquals(true, black.r > black.g && black.g > black.b, "blacks should be warm umber: $black")
+
+        val midGrey = rembrandt.sample(0.5f, 0.5f, 0.5f)
+        assertEquals(true, midGrey.g < 0.4f, "low-key: mid-grey should land well below 0.5: $midGrey")
+    }
+
+    @Test
     fun `Classic Neg Pixel and Nostalgic Neg Pixel are distinct LUTs`() {
         val loader = ResourceLutLoader()
 

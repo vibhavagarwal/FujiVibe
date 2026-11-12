@@ -14,6 +14,12 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
+
+        // MediaPipe's native library is 11 to 23 MB per ABI; a phone needs only arm64. A 32-bit or x86
+        // device or emulator will not install this build (add its ABI here if one is ever needed).
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
     }
 
     buildTypes {
@@ -33,6 +39,11 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    // MediaPipe memory-maps the bundled face model, which needs it stored uncompressed in the APK.
+    androidResources {
+        noCompress += "tflite"
     }
 
     // Every FilmSimulation reads a committed, derived LUT from derived-luts/ (ADR 0005/0007/0010);
@@ -64,6 +75,10 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
     implementation(libs.androidx.exifinterface)
+
+    // On-device face detection for the Rembrandt look (ADR 0015): MediaPipe runs the same BlazeFace model
+    // the look was tuned with on a laptop, bundled in assets/, with no network and no Play services.
+    implementation(libs.mediapipe.tasks.vision)
 
     testImplementation(libs.junit.jupiter)
     // Android's own org.json is only a stub in plain unit tests.

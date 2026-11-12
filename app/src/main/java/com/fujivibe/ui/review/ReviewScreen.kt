@@ -53,6 +53,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -60,7 +61,10 @@ import android.util.LruCache
 import com.fujivibe.bitmap.toBitmap
 import com.fujivibe.bitmap.toPixelImage
 import com.fujivibe.capture.StoredCapture
+import com.fujivibe.face.CachingFaceProvider
+import com.fujivibe.face.MediaPipeFaceProvider
 import com.fujivibe.gallery.GalleryWriter
+import com.fujivibe.render.FalloffRenderPipeline
 import com.fujivibe.render.GrainRenderPipeline
 import com.fujivibe.render.LutRenderPipeline
 import com.fujivibe.render.PixelImage
@@ -108,6 +112,24 @@ private val SavedLooksSaver = Saver<SavedLooks, ArrayList<String>>(
 private data class DisplayedFrame(val cycle: ReviewCycle, val bitmap: Bitmap?)
 
 /**
+ * The pipeline for one Capture. It is remembered per [captureStore] because the Rembrandt look finds the
+ * Capture's face once and reuses it for every render of that Capture (the preview, the sharper zoomed
+ * render and Export), so a different Capture must not inherit the previous one's face.
+ */
+@Composable
+private fun rememberRenderPipeline(captureStore: StoredCapture): RenderPipeline {
+    val context = LocalContext.current
+    return remember(captureStore) {
+        GrainRenderPipeline(
+            FalloffRenderPipeline(
+                LutRenderPipeline(),
+                faceProvider = CachingFaceProvider(MediaPipeFaceProvider(context)),
+            ),
+        )
+    }
+}
+
+/**
  * Shows the current Capture, swiping between Original and the launch Film Simulations (see
  * [ReviewCycle]). Export saves the current look and stays on Review so more looks can be saved
  * from the same Capture (ADR 0009); Discard/Done deletes the Capture and closes. Every entry — Original included — renders through the
@@ -122,7 +144,7 @@ fun ReviewScreen(
     initialSavedLooks: SavedLooks,
     onSavedLooksChanged: (SavedLooks) -> Unit,
     modifier: Modifier = Modifier,
-    renderPipeline: RenderPipeline = remember { GrainRenderPipeline(LutRenderPipeline()) },
+    renderPipeline: RenderPipeline = rememberRenderPipeline(captureStore),
 ) {
     // Leaving without deciding keeps the Capture on the Roll for later.
     BackHandler(onBack = onBack)

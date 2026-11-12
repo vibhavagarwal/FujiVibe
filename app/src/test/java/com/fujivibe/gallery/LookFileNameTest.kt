@@ -15,6 +15,15 @@ class LookFileNameTest {
         assertEquals("ClassicNegPixel", lookFileLabel(RenderSelection.Simulation(FilmSimulation.CLASSIC_NEG_PIXEL)))
         assertEquals("NostalgicNegPixel", lookFileLabel(RenderSelection.Simulation(FilmSimulation.NOSTALGIC_NEG_PIXEL)))
         assertEquals("Koda64Pixel", lookFileLabel(RenderSelection.Simulation(FilmSimulation.KODA64_PIXEL)))
+        assertEquals("MoodPortrait", lookFileLabel(RenderSelection.Simulation(FilmSimulation.REMBRANDT)))
+    }
+
+    @Test
+    fun `photos exported under the look's old name, Rembrandt, still show their look`() {
+        assertEquals(
+            RenderSelection.Simulation(FilmSimulation.REMBRANDT),
+            lookFromFileName("Rembrandt_20261112_015445.jpg"),
+        )
     }
 
     @Test

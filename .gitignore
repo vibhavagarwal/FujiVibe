@@ -16,6 +16,16 @@
 # see docs/adr/0003 and docs/adr/0004.
 /raw-assets/
 
+# The MoodPortrait tuning photos (people), their renders, contact sheets and phone exports: personal and 100 MB+.
+# Kept on disk in .scratch/rembrandt/; the specs, issues, scripts and face files there are committed.
+/.scratch/rembrandt/**/*.jpg
+/.scratch/rembrandt/**/*.JPG
+/.scratch/rembrandt/**/*.jpeg
+/.scratch/rembrandt/**/*.png
+/.scratch/rembrandt/**/*.heic
+/.scratch/rembrandt/**/*.HEIC
+/.scratch/rembrandt/rendered/
+
 # Per-ticket git worktrees nested inside the project, so agent sessions get
 # an isolated checkout without cluttering the Projects folder with siblings.
 /.worktrees/

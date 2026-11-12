@@ -34,11 +34,15 @@ class ReviewCycleTest {
         val afterFourthNext = afterThirdNext.next()
         assertEquals(RenderSelection.Simulation(FilmSimulation.CHARCOAL), afterFourthNext.current)
         assertEquals("Charcoal", afterFourthNext.label)
+
+        val afterFifthNext = afterFourthNext.next()
+        assertEquals(RenderSelection.Simulation(FilmSimulation.REMBRANDT), afterFifthNext.current)
+        assertEquals("MoodPortrait", afterFifthNext.label)
     }
 
     @Test
     fun `next wraps from the last Film Simulation back to Original`() {
-        val lastEntry = ReviewCycle.start().next().next().next().next()
+        val lastEntry = ReviewCycle.start().next().next().next().next().next()
 
         val wrapped = lastEntry.next()
 
@@ -51,7 +55,7 @@ class ReviewCycleTest {
 
         val wrapped = cycle.previous()
 
-        assertEquals(RenderSelection.Simulation(FilmSimulation.CHARCOAL), wrapped.current)
+        assertEquals(RenderSelection.Simulation(FilmSimulation.REMBRANDT), wrapped.current)
     }
 
     @Test

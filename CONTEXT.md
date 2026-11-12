@@ -13,7 +13,7 @@ The unmodified Capture, with no Film Simulation applied. Not itself a Film Simul
 _Avoid_: No filter, Untouched, Raw (Raw means `.dng` sensor data, which this app excludes; Fuji's own sensor files are **RAF**, below)
 
 **Film Simulation**:
-A named Fuji color look (e.g. Provia, Velvia, Classic Chrome) produced by applying a LUT to the Capture. FujiVibe may also ship its own derived variant of a stock look (e.g. Classic Neg. (Pixel), see ADR 0005) when the stock look needs compensating for how this app's Capture differs from a Fuji camera's JPEG — still produced by applying a single LUT, just not itself a stock Fuji-named look.
+A named Fuji color look (e.g. Provia, Velvia, Classic Chrome) produced by applying a LUT to the Capture. FujiVibe may also ship its own derived variant of a stock look (e.g. Classic Neg. (Pixel), see ADR 0005) when the stock look needs compensating for how this app's Capture differs from a Fuji camera's JPEG — still produced by applying a single LUT, just not itself a stock Fuji-named look. A look may also add spatial passes that a LUT cannot express: grain for some, and for MoodPortrait (internally `REMBRANDT`, built and documented under that name, see ADR 0015) a pool of light on the detected face that falls off into a dark umber ground, with an oval vignette as the fallback when no face is found.
 _Avoid_: Filter, Preset, Effect
 
 **LUT**:

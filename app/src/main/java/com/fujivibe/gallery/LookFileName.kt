@@ -25,7 +25,14 @@ fun lookFromFileName(displayName: String): RenderSelection? {
     val label = displayName.substringBefore('_', missingDelimiterValue = "")
     if (label.isEmpty()) return null
     if (label == ORIGINAL_LABEL) return RenderSelection.Original
+    LEGACY_LABELS[label]?.let { return RenderSelection.Simulation(it) }
     return FilmSimulation.entries.firstOrNull { it.fileLabel() == label }?.let { RenderSelection.Simulation(it) }
 }
+
+/**
+ * File-name labels a look used before it was renamed, so photos already exported under them still show their
+ * look: MoodPortrait was `Rembrandt` while it was being built and tested on the phone.
+ */
+private val LEGACY_LABELS: Map<String, FilmSimulation> = mapOf("Rembrandt" to FilmSimulation.REMBRANDT)
 
 private fun FilmSimulation.fileLabel(): String = displayName.filter { it.isLetterOrDigit() }
