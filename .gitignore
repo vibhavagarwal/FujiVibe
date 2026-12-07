@@ -29,3 +29,10 @@
 # Per-ticket git worktrees nested inside the project, so agent sessions get
 # an isolated checkout without cluttering the Projects folder with siblings.
 /.worktrees/
+
+# Local tool settings, secrets and virtualenvs
+.claude/
+.env*
+*.jks
+*.keystore
+.venv/
